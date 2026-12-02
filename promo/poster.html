@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#111;overflow:hidden}
+#wrap{position:relative;width:1600px;height:1000px;overflow:hidden}
+canvas{display:block}
+#logo{position:absolute;left:0;right:0;top:34px;text-align:center;font-family:"Black Han Sans",sans-serif;font-size:170px;line-height:1;color:#d7ff2e;letter-spacing:-.02em;
+  text-shadow:0 0 0 #000,7px 7px 0 #5b7a00,14px 14px 0 #10170a,0 0 40px rgba(215,255,46,.35);-webkit-text-stroke:5px #10170a;paint-order:stroke fill}
+#lines{position:absolute;left:0;right:0;top:218px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:"Black Han Sans",sans-serif;font-size:48px;color:#fff;text-shadow:3px 3px 0 #000}
+#lines .ln{display:inline-flex;width:66px;height:66px;border-radius:50%;align-items:center;justify-content:center;color:#fff;border:4px solid #fff;box-shadow:4px 4px 0 #000;text-shadow:none;font-size:44px}
+#lines b{font-weight:400}#lines i{font-style:normal;color:#d7ff2e;margin:0 6px}#lines em{font-style:normal;background:#d7ff2e;color:#10170a;padding:2px 14px;margin-left:8px;text-shadow:none;box-shadow:4px 4px 0 #000}
+#sub{position:absolute;left:0;right:0;top:300px;text-align:center;font-family:"Do Hyeon",sans-serif;font-size:42px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+#sub b{color:#d7ff2e;font-weight:400}
+.boom{position:absolute;font-family:"Black Han Sans",sans-serif;color:#ffd54a;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:7px 7px 0 #000;white-space:nowrap}
+#tag{position:absolute;right:30px;bottom:26px;font-family:"Do Hyeon",sans-serif;font-size:30px;color:#fff;background:#10170a;border:4px solid #d7ff2e;padding:6px 16px;box-shadow:6px 6px 0 #000}
+</style></head>
+<body><div id="wrap"><canvas id="c" width="1600" height="1000"></canvas>
+<div id="logo">환승할게요!</div>
+<div id="lines"><span class="ln" style="background:#2fb34a">2</span><b>2호선</b><i>➜</i><span class="ln" style="background:#c9a24a">9</span><b>9호선</b><em>환승</em></div>
+<div id="sub">다음 열차 놓치면 지각. <b>밀고, 베고, 달려라!</b></div>
+<div class="boom" style="left:150px;top:690px;font-size:120px;transform:rotate(-12deg)">부아앙!!</div>
+<div id="tag">1인칭 지옥철 환승 액션</div>
+</div>
+<script src="../vendor/three.min.js"></script>
+<script>
+const T=THREE,W=1600,H=1000,FONT='"Black Han Sans","Do Hyeon",sans-serif';
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+let seed=7;Math.random=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646};
+const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
+const scene=new T.Scene();scene.background=new T.Color('#1b1a24');scene.fog=new T.Fog('#1b1a24',14,48);
+const cam=new T.PerspectiveCamera(48,W/H,.1,100);cam.position.set(1.2,1.25,6.4);cam.lookAt(-.3,1.9,-6);
+scene.add(new T.HemisphereLight(0xfff4e0,0x3a3a4a,1.0));const key=new T.DirectionalLight(0xffffff,.55);key.position.set(4,8,6);scene.add(key);
+const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
+const lam=(c,m)=>new T.MeshLambertMaterial(Object.assign({color:c},m||{}));
+const box=(w,h,d,mat,x,y,z,par=scene)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);par.add(m);return m};
+// ---------- station ----------
+const floorT=tex(256,256,(g,w,h)=>{g.fillStyle='#a39e95';g.fillRect(0,0,w,h);g.strokeStyle='#77726b';g.lineWidth=5;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()},10,40);
+const fl=new T.Mesh(new T.PlaneGeometry(12,50),lam('#fff',{map:floorT}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-18);scene.add(fl);
+const wallT=tex(256,256,(g,w,h)=>{g.fillStyle='#ece5d2';g.fillRect(0,0,w,h);g.strokeStyle='rgba(120,110,90,.35)';g.lineWidth=2;for(let y=0;y<=h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}},25,3.4);
+const wl=new T.Mesh(new T.PlaneGeometry(50,3.6),lam('#fff',{map:wallT}));wl.rotation.y=-Math.PI/2;wl.position.set(6,1.8,-18);scene.add(wl);
+const ceil=new T.Mesh(new T.PlaneGeometry(12,50),lam('#3a3744'));ceil.rotation.x=Math.PI/2;ceil.position.set(0,3.6,-18);scene.add(ceil);
+for(let z=4;z>-44;z-=3.5)for(const x of [-2.5,2.5])box(1.4,.05,.3,new T.MeshBasicMaterial({color:'#fff6d6'}),x,3.56,z);
+const ADS=[['퇴사 학원','수강생 0명','#b0368b'],['30초 대출','이자는 묻지 마세요','#ef7c1c'],['월요병 치료제','금요일 정','#3c5aa6'],['출근 대행','대신 출근해드림','#d84343'],['영혼 없는 미소','교정 클리닉','#c9a24a']];
+ADS.forEach((a,i)=>{const t=tex(512,320,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle=a[2];g.fillRect(12,12,w-24,h-24);g.fillStyle='#fff';g.textAlign='center';g.font='70px '+FONT;g.fillText(a[0],w/2,150);g.font='36px '+FONT;g.fillText(a[1],w/2,220)});const m=new T.Mesh(new T.PlaneGeometry(2.6,1.6),new T.MeshBasicMaterial({map:t}));m.rotation.y=-Math.PI/2;m.position.set(5.97,1.8,-2-i*7);scene.add(m)});
+// pillars
+for(const z of [-8,-20,-32])box(.7,3.6,.7,lam('#d8d0bb'),2.6,1.8,z);
+// screen doors + train (left)
+const glass=new T.MeshLambertMaterial({color:'#bfe6f2',transparent:true,opacity:.25,depthWrite:false}),metal=lam('#9aa3ad');
+box(.06,2.1,50,glass,-5,1.1,-18);for(let z=6;z>-44;z-=1.6)box(.1,2.25,.08,metal,-5,1.12,z);box(.2,.5,50,lam('#2a2830'),-5,2.45,-18);
+const led=tex(1024,64,(g,w,h)=>{g.fillStyle='#0b0b0b';g.fillRect(0,0,w,h);g.fillStyle='#ff7a1a';g.font='40px '+FONT;g.textAlign='center';g.fillText('9호선 급행 · 곧 출발 · 2호선 환승역',w/2,46)},4,1);
+const lm=new T.Mesh(new T.PlaneGeometry(50,.3),new T.MeshBasicMaterial({map:led}));lm.rotation.y=Math.PI/2;lm.position.set(-4.88,2.45,-18);scene.add(lm);
+box(.6,.02,50,lam('#f5c400'),-4.3,.01,-18);
+box(.1,2.7,50,lam('#d9dde3'),-5.6,1.3,-18);box(.03,.2,50,lam('#2fb34a'),-5.54,1.05,-18);for(let z=5;z>-44;z-=2.4)box(.04,.8,1.4,lam('#253041'),-5.53,1.65,z);
+// ---------- people ----------
+const SK=['#f1dcc4','#e8d2b6','#dcc2a2','#cfb594','#b08a68'];
+function faceT(skin,kind){return tex(64,64,(g)=>{g.fillStyle=skin;g.fillRect(0,0,64,64);g.strokeStyle='#1d1b1a';g.fillStyle='#1d1b1a';g.lineWidth=3;g.lineCap='round';
+  if(kind==='knock'){for(const ex of [20,44]){g.beginPath();g.moveTo(ex-6,22);g.lineTo(ex+6,32);g.moveTo(ex+6,22);g.lineTo(ex-6,32);g.stroke()}g.beginPath();g.ellipse(32,49,7,9,0,0,7);g.fill();return}
+  if(kind==='hero'){g.lineWidth=4;g.beginPath();g.moveTo(10,16);g.lineTo(26,23);g.moveTo(54,16);g.lineTo(38,23);g.stroke();g.fillRect(16,26,8,7);g.fillRect(40,26,8,7);g.fillStyle='#fff';g.fillRect(20,44,24,10);g.strokeRect(20,44,24,10);g.beginPath();for(let x=26;x<44;x+=6){g.moveTo(x,44);g.lineTo(x,54)}g.stroke();return}
+  for(const ex of [20,44]){g.beginPath();g.moveTo(ex-7,27);g.lineTo(ex+7,27);g.stroke();g.fillRect(ex-2,27,4,3)}
+  g.strokeStyle='rgba(90,40,110,.85)';for(const ex of [20,44]){g.beginPath();g.arc(ex,31,6,.3,Math.PI-.3);g.stroke()}
+  g.strokeStyle='#1d1b1a';g.beginPath();g.arc(32,58,8,Math.PI*1.15,Math.PI*1.85);g.stroke();
+  if(kind==='cry'){g.fillStyle='#7fd3ff';g.fillRect(14,32,4,16);g.fillRect(46,32,4,16)}
+  if(kind==='mask'){g.fillStyle='#f4f6f8';g.fillRect(8,38,48,22)}})}
+function suitT(c,tie,shirt){return tex(64,64,(g)=>{g.fillStyle=c;g.fillRect(0,0,64,64);if(!shirt){g.fillStyle='#f4f4f4';g.beginPath();g.moveTo(20,0);g.lineTo(44,0);g.lineTo(32,30);g.fill()}g.fillStyle=tie;g.beginPath();g.moveTo(29,4);g.lineTo(35,4);g.lineTo(38,40);g.lineTo(32,48);g.lineTo(27,40);g.fill()})}
+function person(o){
+  const g=new T.Group(),skin=lam(SK[o.skin||1]),sm=lam(o.suit),pm=lam(o.pants||'#22252c');
+  const legL=new T.Group(),legR=new T.Group();legL.position.set(-.11,.82,0);legR.position.set(.11,.82,0);box(.15,.8,.17,pm,0,-.4,0,legL);box(.15,.8,.17,pm,0,-.4,0,legR);box(.17,.08,.26,lam('#111'),0,-.78,.04,legL);box(.17,.08,.26,lam('#111'),0,-.78,.04,legR);
+  legL.rotation.x=o.legL||0;legR.rotation.x=o.legR||0;g.add(legL,legR);
+  const body=box(.5,.64,.3,[sm,sm,sm,sm,lam('#fff',{map:suitT(o.suit,o.tie||'#c0392b',o.shirt)}),sm],0,1.12,0,g);body.rotation.x=o.lean||.1;
+  const hd=new T.Group();hd.position.set(0,1.45,0);g.add(hd);
+  const hairM=lam(o.hair||'#1d1b1a');
+  box(.36,.4,.36,[skin,skin,o.bald?skin:hairM,skin,lam('#fff',{map:faceT(SK[o.skin||1],o.face||'tired')}),o.bald?skin:hairM],0,.2,.04,hd);
+  if(!o.bald){box(.38,.08,.38,hairM,0,.42,.03,hd);box(.38,.3,.06,hairM,0,.26,-.15,hd)}
+  if(o.perm){box(.48,.22,.48,hairM,0,.44,0,hd)}
+  if(o.cap){box(.4,.12,.4,lam(o.cap),0,.44,0,hd);box(.38,.04,.2,lam(o.cap),0,.4,.26,hd)}
+  const armL=new T.Group(),armR=new T.Group();armL.position.set(-.32,1.4,0);armR.position.set(.32,1.4,0);g.add(armL,armR);
+  box(.12,.6,.13,o.sleeve?lam(o.sleeve):sm,0,-.28,0,armL);box(.12,.6,.13,o.sleeve?lam(o.sleeve):sm,0,-.28,0,armR);box(.1,.09,.1,skin,0,-.62,0,armL);box(.1,.09,.1,skin,0,-.62,0,armR);
+  armL.rotation.set(o.aLx||0,0,o.aLz||0);armR.rotation.set(o.aRx||0,0,o.aRz||0);
+  if(o.coffee){box(.09,.15,.09,lam('#f4efe6'),0,-.72,.04,armR)}
+  if(o.case){box(.1,.28,.4,lam('#4a2f1d'),0,-.8,0,armL)}
+  if(o.phone){box(.09,.15,.03,new T.MeshBasicMaterial({color:'#7fd3ff'}),0,-.7,.07,armR)}
+  if(o.pack){box(.38,.45,.18,lam(o.pack),0,.95,-.24,g)}
+  Object.assign(g,{hd,armL,armR,legL,legR});
+  return g;
+}
+const SUITS=['#3b4252','#2e3440','#4c566a','#5a4a42','#1f1f24','#111214','#a83c3c','#8a8f98','#c9b48a'];
+// hero
+const hero=person({skin:1,suit:'#fafafa',shirt:true,tie:'#d92b2b',pants:'#1d2433',face:'hero',sleeve:'#fafafa',legL:-.55,legR:.45,lean:.25,aLx:-.4,aLz:.6,aRx:-2.5,aRz:-.55});
+hero.position.set(-.6,0,1.2);hero.rotation.y=.55;scene.add(hero);
+// headband with text
+const bandT=tex(256,32,(g,w,h)=>{g.fillStyle='#e8231f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='24px '+FONT;g.textAlign='center';g.fillText('필승환승',w/2,25)});
+box(.39,.08,.39,[lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#fff',{map:bandT}),lam('#e8231f')],0,.34,.04,hero.hd);
+const tail1=box(.04,.06,.32,lam('#e8231f'),0,.34,-.32,hero.hd);tail1.rotation.x=-.5;const tail2=box(.04,.06,.28,lam('#e8231f'),.06,.3,-.34,hero.hd);tail2.rotation.x=-.2;tail2.rotation.y=.4;
+hero.hd.rotation.x=-.08;
+// saber in right hand
+const saber=new T.Group();saber.position.set(0,-.66,0);hero.armR.add(saber);
+box(.06,.26,.06,lam('#444'),0,-.02,0,saber);box(.1,.04,.1,lam('#222'),0,.12,0,saber);
+const bladeLen=1.6;
+const core=new T.Mesh(new T.CylinderGeometry(.022,.022,bladeLen,12),new T.MeshBasicMaterial({color:'#f2feff',fog:false}));core.position.y=.14+bladeLen/2;saber.add(core);
+for(const [r,o] of [[.06,.55],[.11,.25],[.2,.1]]){const gm=new T.Mesh(new T.CylinderGeometry(r,r,bladeLen+r,16),new T.MeshBasicMaterial({color:'#38e1ff',transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false}));gm.position.y=.14+bladeLen/2;saber.add(gm)}
+saber.rotation.set(Math.PI-.35,0,.25);
+const pl=new T.PointLight(0x38e1ff,2.2,5);pl.position.set(0,.9,0);saber.add(pl);
+// swing arc
+const arc=new T.Mesh(new T.RingGeometry(1.25,1.9,48,1,Math.PI*.15,Math.PI*.75),new T.MeshBasicMaterial({color:'#9ff3ff',transparent:true,opacity:.28,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));arc.position.set(-.3,1.7,1.4);arc.rotation.set(-.2,.6,.3);/* arc removed */
+// flying victims
+const flyers=[
+ {p:[1.6,2.3,.1],r:[.9,-.4,1.9],face:'knock',suit:'#3b4252',coffee:true,aLz:2.3,aRz:-2.4,legL:.6,legR:-.5},
+ {p:[2.6,1.4,-1.6],r:[-.6,.8,-1.2],face:'knock',suit:'#111214',pack:'#e74c8b',aLz:1.8,aRz:-1.2,perm:true,hair:'#4a3524'},
+ {p:[.9,3.0,-2.6],r:[2.4,.3,.7],face:'knock',suit:'#5a4a42',bald:true,case:true,aLz:2.8,aRz:-2},
+ {p:[3.4,2.6,-4.4],r:[.2,-1.1,2.6],face:'knock',suit:'#a83c3c',cap:'#2d5aa0',aLz:2,aRz:-2.6},
+ {p:[-.2,2.7,-5.5],r:[-1.2,.5,-2.2],face:'knock',suit:'#8a8f98',phone:true,aLz:1.5,aRz:-1.8},
+ {p:[2.2,.55,.4],r:[-1.45,.2,.4],face:'knock',suit:'#2e3440',aLz:1.4,aRz:-1.3},
+];
+for(const f of flyers){const m=person(Object.assign({skin:Math.random()*5|0,tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085','#f1c40f'])},f));m.position.set(...f.p);m.rotation.set(...f.r);scene.add(m)}
+// crowd standing in the back
+for(let i=0;i<42;i++){const z=-3-Math.random()*26,x=rnd(-4.2,4.8);if(Math.abs(x-2.6)<.6&&[-8,-20,-32].some(pz=>Math.abs(z-pz)<.6))continue;
+  const m=person({skin:Math.random()*5|0,suit:pick(SUITS),tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085']),face:pick(['tired','tired','cry','mask']),bald:Math.random()<.12,perm:Math.random()<.1,cap:Math.random()<.1?pick(['#222','#a83c3c','#e3c35a']):null,coffee:Math.random()<.3,phone:Math.random()<.3,case:Math.random()<.3,pack:Math.random()<.3?pick(['#222','#2d5aa0','#e74c8b']):null,aRx:Math.random()<.3?-1.1:0,hair:pick(['#1d1b1a','#1d1b1a','#4a3524','#6b6b6b'])});
+  m.position.set(x,0,z);m.rotation.y=rnd(-.6,.6);const s=rnd(.92,1.1);m.scale.set(s*rnd(.9,1.15),s,s);scene.add(m)}
+// coffee splash + dust
+const dropM=lam('#5c341e');for(let i=0;i<26;i++){const d=new T.Mesh(new T.SphereGeometry(rnd(.03,.07),6,5),dropM);d.position.set(1.6+rnd(-.6,.9),2.3+rnd(-.5,.7),.1+rnd(-.5,.5));scene.add(d)}
+// speech bubbles
+function bubble(text,x,y,z,s){const c=document.createElement('canvas'),g=c.getContext('2d');g.font='40px '+FONT;const w=Math.ceil(g.measureText(text).width)+44;c.width=w;c.height=84;g.font='40px '+FONT;g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(4,4,w-8,62,18):g.rect(4,4,w-8,62);g.fill();g.stroke();g.beginPath();g.moveTo(w/2-10,64);g.lineTo(w/2,80);g.lineTo(w/2+10,64);g.fill();g.stroke();g.fillStyle='#111';g.textAlign='center';g.fillText(text,w/2,50);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false}));sp.scale.set(s*w/84,s,1);sp.position.set(x,y,z);scene.add(sp)}
+// hanging station signs with line badges
+function sign(text,x,y,z,w){const t=tex(1024,160,(g,W,Hh)=>{g.fillStyle='#1d3f8f';g.fillRect(0,0,W,Hh);const circ=(cx,col,n)=>{g.fillStyle=col;g.beginPath();g.arc(cx,Hh/2,52,0,7);g.fill();g.fillStyle='#fff';g.font='70px '+FONT;g.textAlign='center';g.fillText(n,cx,Hh/2+25)};circ(80,'#2fb34a','2');g.fillStyle='#fff';g.font='60px '+FONT;g.textAlign='center';g.fillText('→',170,Hh/2+20);circ(260,'#c9a24a','9');g.font='72px '+FONT;g.textAlign='left';g.fillText(text,340,Hh/2+26)});
+  const m=new T.Mesh(new T.PlaneGeometry(w,w*160/1024),new T.MeshBasicMaterial({map:t,side:T.DoubleSide,fog:false}));m.position.set(x,y,z);scene.add(m);box(.03,.5,.03,lam('#222'),x-w*.4,y+.45,z);box(.03,.5,.03,lam('#222'),x+w*.4,y+.45,z)}
+sign('9호선 갈아타는 곳',1.2,2.95,-9,4.6);sign('환승 통로 →',0,2.95,-24,4);
+renderer.render(scene,cam);
+document.fonts.ready.then(()=>{renderer.render(scene,cam);window.__ready=true});
+</script></body></html>
