@@ -1,25 +1,33 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Do+Hyeon&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#111;overflow:hidden}
 #wrap{position:relative;width:1600px;height:1000px;overflow:hidden}
 canvas{display:block}
-#logo{position:absolute;left:0;right:0;top:34px;text-align:center;font-family:"Black Han Sans",sans-serif;font-size:170px;line-height:1;color:#d7ff2e;letter-spacing:-.02em;
-  text-shadow:0 0 0 #000,7px 7px 0 #5b7a00,14px 14px 0 #10170a,0 0 40px rgba(215,255,46,.35);-webkit-text-stroke:5px #10170a;paint-order:stroke fill}
-#lines{position:absolute;left:0;right:0;top:218px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:"Black Han Sans",sans-serif;font-size:48px;color:#fff;text-shadow:3px 3px 0 #000}
+@font-face{font-family:Galmuri;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Galmuri;src:url(fonts/Galmuri11.woff2) format('woff2');font-weight:400}
+@font-face{font-family:GalmuriR;src:url(fonts/Galmuri11.woff2) format('woff2')}
+@font-face{font-family:'DnfBitbeatV2';src:url('https://cdn.df.nexon.com/img/common/font/DNFBitBitv2.otf') format('opentype'),url('fonts/DNFBitBit-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+#logo{position:absolute;left:0;right:0;top:36px;text-align:center;font-family:'DnfBitbeatV2',GalmuriR,monospace;font-size:150px;line-height:1.1;color:#d7ff2e;-webkit-font-smoothing:none;text-shadow:-5px -5px 0 #10170a,-5px 0px 0 #10170a,-5px 5px 0 #10170a,0px -5px 0 #10170a,0px 5px 0 #10170a,5px -5px 0 #10170a,5px 0px 0 #10170a,5px 5px 0 #10170a,-10px -10px 0 #10170a,-10px -5px 0 #10170a,-10px 0px 0 #10170a,-10px 5px 0 #10170a,-10px 10px 0 #10170a,-5px -10px 0 #10170a,-5px 10px 0 #10170a,0px -10px 0 #10170a,0px 10px 0 #10170a,5px -10px 0 #10170a,5px 10px 0 #10170a,10px -10px 0 #10170a,10px -5px 0 #10170a,10px 0px 0 #10170a,10px 5px 0 #10170a,10px 10px 0 #10170a,-15px -15px 0 #fff,-15px -10px 0 #fff,-15px -5px 0 #fff,-15px 0px 0 #fff,-15px 5px 0 #fff,-15px 10px 0 #fff,-15px 15px 0 #fff,-10px -15px 0 #fff,-10px 15px 0 #fff,-5px -15px 0 #fff,-5px 15px 0 #fff,0px -15px 0 #fff,0px 15px 0 #fff,5px -15px 0 #fff,5px 15px 0 #fff,10px -15px 0 #fff,10px 15px 0 #fff,15px -15px 0 #fff,15px -10px 0 #fff,15px -5px 0 #fff,15px 0px 0 #fff,15px 5px 0 #fff,15px 10px 0 #fff,15px 15px 0 #fff,-20px -20px 0 #fff,-20px -15px 0 #fff,-20px -10px 0 #fff,-20px -5px 0 #fff,-20px 0px 0 #fff,-20px 5px 0 #fff,-20px 10px 0 #fff,-20px 15px 0 #fff,-20px 20px 0 #fff,-15px -20px 0 #fff,-15px 20px 0 #fff,-10px -20px 0 #fff,-10px 20px 0 #fff,-5px -20px 0 #fff,-5px 20px 0 #fff,0px -20px 0 #fff,0px 20px 0 #fff,5px -20px 0 #fff,5px 20px 0 #fff,10px -20px 0 #fff,10px 20px 0 #fff,15px -20px 0 #fff,15px 20px 0 #fff,20px -20px 0 #fff,20px -15px 0 #fff,20px -10px 0 #fff,20px -5px 0 #fff,20px 0px 0 #fff,20px 5px 0 #fff,20px 10px 0 #fff,20px 15px 0 #fff,20px 20px 0 #fff,20px 20px 0 #10170a,20px 26px 0 #10170a,26px 20px 0 #10170a,26px 26px 0 #10170a}
+#lines{position:absolute;left:0;right:0;top:232px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:'DnfBitbeatV2',monospace;font-weight:400;font-size:44px;color:#fff;text-shadow:4px 4px 0 #000}
 #lines .ln{display:inline-flex;width:66px;height:66px;border-radius:50%;align-items:center;justify-content:center;color:#fff;border:4px solid #fff;box-shadow:4px 4px 0 #000;text-shadow:none;font-size:44px}
 #lines b{font-weight:400}#lines i{font-style:normal;color:#d7ff2e;margin:0 6px}#lines em{font-style:normal;background:#d7ff2e;color:#10170a;padding:2px 14px;margin-left:8px;text-shadow:none;box-shadow:4px 4px 0 #000}
-#sub{position:absolute;left:0;right:0;top:300px;text-align:center;font-family:"Do Hyeon",sans-serif;font-size:42px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
+#sub{position:absolute;left:0;right:0;top:312px;text-align:center;font-family:'DnfBitbeatV2',monospace;font-weight:400;font-size:33px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
 #sub b{color:#d7ff2e;font-weight:400}
 .boom{position:absolute;font-family:"Black Han Sans",sans-serif;color:#ffd54a;-webkit-text-stroke:6px #000;paint-order:stroke fill;text-shadow:7px 7px 0 #000;white-space:nowrap}
-#tag{position:absolute;right:30px;bottom:26px;font-family:"Do Hyeon",sans-serif;font-size:30px;color:#fff;background:#10170a;border:4px solid #d7ff2e;padding:6px 16px;box-shadow:6px 6px 0 #000}
+#feats{position:absolute;right:34px;top:400px;display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.ft{font-family:'DnfBitbeatV2',monospace;font-weight:400;font-size:33px;color:#10170a;background:#d7ff2e;border:5px solid #10170a;padding:6px 20px;box-shadow:7px 7px 0 #000;white-space:nowrap}
+.ft b{color:#e2321b;font-weight:400}
+.ft.alt{background:#fff}.ft:nth-child(odd){transform:rotate(-3deg)}.ft:nth-child(even){transform:rotate(2deg)}
+#tag{position:absolute;right:30px;bottom:26px;font-family:'DnfBitbeatV2',monospace;font-weight:400;font-size:22px;color:#fff;background:#10170a;border:4px solid #d7ff2e;padding:6px 16px;box-shadow:6px 6px 0 #000}
 </style></head>
 <body><div id="wrap"><canvas id="c" width="1600" height="1000"></canvas>
 <div id="logo">환승할게요!</div>
 <div id="lines"><span class="ln" style="background:#2fb34a">2</span><b>2호선</b><i>➜</i><span class="ln" style="background:#c9a24a">9</span><b>9호선</b><em>환승</em></div>
 <div id="sub">다음 열차 놓치면 지각. <b>밀고, 베고, 달려라!</b></div>
-<div class="boom" style="left:150px;top:690px;font-size:120px;transform:rotate(-12deg)">부아앙!!</div>
+<div class="boom" style="left:40px;top:800px;font-size:104px;transform:rotate(-8deg);font-family:'DnfBitbeatV2',monospace">부아앙!!</div>
+<div id="feats"><div class="ft">최대 <b>700명</b> 지옥철 인파</div><div class="ft alt">광선검 + <b>버닝 백덤블링</b></div><div class="ft"><b>380m</b> 꺾이는 환승 통로</div><div class="ft alt">제한시간 <b>90초</b> 안에 탑승</div></div>
 <div id="tag">1인칭 지옥철 환승 액션</div>
 </div>
 <script src="../vendor/three.min.js"></script>
@@ -29,7 +37,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 let seed=7;Math.random=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646};
 const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
 const scene=new T.Scene();scene.background=new T.Color('#1b1a24');scene.fog=new T.Fog('#1b1a24',14,48);
-const cam=new T.PerspectiveCamera(48,W/H,.1,100);cam.position.set(1.2,1.25,6.4);cam.lookAt(-.3,1.9,-6);
+const cam=new T.PerspectiveCamera(48,W/H,.1,100);cam.position.set(1.15,1.6,4.9);cam.lookAt(.15,2.5,-6);
 scene.add(new T.HemisphereLight(0xfff4e0,0x3a3a4a,1.0));const key=new T.DirectionalLight(0xffffff,.55);key.position.set(4,8,6);scene.add(key);
 const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
 const lam=(c,m)=>new T.MeshLambertMaterial(Object.assign({color:c},m||{}));
@@ -87,7 +95,7 @@ function person(o){
 const SUITS=['#3b4252','#2e3440','#4c566a','#5a4a42','#1f1f24','#111214','#a83c3c','#8a8f98','#c9b48a'];
 // hero
 const hero=person({skin:1,suit:'#fafafa',shirt:true,tie:'#d92b2b',pants:'#1d2433',face:'hero',sleeve:'#fafafa',legL:-.55,legR:.45,lean:.25,aLx:-.4,aLz:.6,aRx:-2.5,aRz:-.55});
-hero.position.set(-.6,0,1.2);hero.rotation.y=.55;scene.add(hero);
+hero.position.set(-.05,0,1.0);hero.rotation.y=.55;scene.add(hero);
 // headband with text
 const bandT=tex(256,32,(g,w,h)=>{g.fillStyle='#e8231f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='24px '+FONT;g.textAlign='center';g.fillText('필승환승',w/2,25)});
 box(.39,.08,.39,[lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#fff',{map:bandT}),lam('#e8231f')],0,.34,.04,hero.hd);
