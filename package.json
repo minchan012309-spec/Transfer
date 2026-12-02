@@ -1,0 +1,34 @@
+{
+  "name": "transfer-game",
+  "productName": "환승할게요",
+  "version": "2.0.0",
+  "description": "환승할게요! - 1인칭 3D 지옥철 환승 병맛 액션 게임",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.transfer.game",
+    "productName": "TransferGame",
+    "files": [
+      "index.html",
+      "vendor/**",
+      "electron/**"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "TransferGame-${version}-portable.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  }
+}
