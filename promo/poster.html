@@ -10,7 +10,7 @@ canvas{display:block}
 @font-face{font-family:GalmuriR;src:url(fonts/Galmuri11.woff2) format('woff2')}
 @font-face{font-family:'DnfBitbeatV2';src:url('https://cdn.df.nexon.com/img/common/font/DNFBitBitv2.otf') format('opentype'),url('fonts/DNFBitBit-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
 #logo span,#logoBack span{display:inline-block}
-#logo,#logoBack{position:absolute;left:0;right:0;top:46px;text-align:center;font-family:'DnfBitbeatV2',GalmuriR,monospace;font-size:150px;line-height:1.1;color:#d7ff2e;-webkit-font-smoothing:none;}
+#logo,#logoBack{position:absolute;left:0;right:0;top:122px;text-align:center;font-family:'DnfBitbeatV2',GalmuriR,monospace;font-size:150px;line-height:1.1;color:#d7ff2e;-webkit-font-smoothing:none;}
 #logoBack{color:#10170a;text-shadow:-5px -5px 0 #10170a,-5px 0px 0 #10170a,-5px 5px 0 #10170a,0px -5px 0 #10170a,0px 5px 0 #10170a,5px -5px 0 #10170a,5px 0px 0 #10170a,5px 5px 0 #10170a,-10px -10px 0 #10170a,-10px -5px 0 #10170a,-10px 0px 0 #10170a,-10px 5px 0 #10170a,-10px 10px 0 #10170a,-5px -10px 0 #10170a,-5px 10px 0 #10170a,0px -10px 0 #10170a,0px 10px 0 #10170a,5px -10px 0 #10170a,5px 10px 0 #10170a,10px -10px 0 #10170a,10px -5px 0 #10170a,10px 0px 0 #10170a,10px 5px 0 #10170a,10px 10px 0 #10170a,-15px -15px 0 #fff,-15px -10px 0 #fff,-15px -5px 0 #fff,-15px 0px 0 #fff,-15px 5px 0 #fff,-15px 10px 0 #fff,-15px 15px 0 #fff,-10px -15px 0 #fff,-10px 15px 0 #fff,-5px -15px 0 #fff,-5px 15px 0 #fff,0px -15px 0 #fff,0px 15px 0 #fff,5px -15px 0 #fff,5px 15px 0 #fff,10px -15px 0 #fff,10px 15px 0 #fff,15px -15px 0 #fff,15px -10px 0 #fff,15px -5px 0 #fff,15px 0px 0 #fff,15px 5px 0 #fff,15px 10px 0 #fff,15px 15px 0 #fff,-20px -20px 0 #fff,-20px -15px 0 #fff,-20px -10px 0 #fff,-20px -5px 0 #fff,-20px 0px 0 #fff,-20px 5px 0 #fff,-20px 10px 0 #fff,-20px 15px 0 #fff,-20px 20px 0 #fff,-15px -20px 0 #fff,-15px 20px 0 #fff,-10px -20px 0 #fff,-10px 20px 0 #fff,-5px -20px 0 #fff,-5px 20px 0 #fff,0px -20px 0 #fff,0px 20px 0 #fff,5px -20px 0 #fff,5px 20px 0 #fff,10px -20px 0 #fff,10px 20px 0 #fff,15px -20px 0 #fff,15px 20px 0 #fff,20px -20px 0 #fff,20px -15px 0 #fff,20px -10px 0 #fff,20px -5px 0 #fff,20px 0px 0 #fff,20px 5px 0 #fff,20px 10px 0 #fff,20px 15px 0 #fff,20px 20px 0 #fff,20px 20px 0 #10170a,20px 26px 0 #10170a,26px 20px 0 #10170a,26px 26px 0 #10170a}
 #logo{text-shadow:none}
 #lines{position:absolute;left:0;right:0;top:812px;display:flex;justify-content:center;align-items:center;gap:14px;font-family:'DnfBitbeatV2',monospace;font-weight:400;font-size:44px;color:#fff;text-shadow:4px 4px 0 #000}
@@ -38,7 +38,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 let seed=7;Math.random=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646};
 const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);
 const scene=new T.Scene();scene.background=new T.Color('#1b1a24');scene.fog=new T.Fog('#1b1a24',14,48);
-const cam=new T.PerspectiveCamera(48,W/H,.1,100);cam.position.set(1.0,1.3,4.6);cam.lookAt(.1,2.05,-6);
+const cam=new T.PerspectiveCamera(48,W/H,.1,100);cam.position.set(1.7,1.85,6.4);cam.lookAt(.1,1.55,-3);
 scene.add(new T.HemisphereLight(0xfff4e0,0x3a3a4a,1.0));const key=new T.DirectionalLight(0xffffff,.55);key.position.set(4,8,6);scene.add(key);
 const tex=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
 const lam=(c,m)=>new T.MeshLambertMaterial(Object.assign({color:c},m||{}));
@@ -94,42 +94,58 @@ function person(o){
   return g;
 }
 const SUITS=['#3b4252','#2e3440','#4c566a','#5a4a42','#1f1f24','#111214','#a83c3c','#8a8f98','#c9b48a'];
-// hero
-const hero=person({skin:1,suit:'#fafafa',shirt:true,tie:'#d92b2b',pants:'#1d2433',face:'hero',sleeve:'#fafafa',legL:-.55,legR:.45,lean:.25,aLx:-.4,aLz:.6,aRx:-2.5,aRz:-.55});
-hero.position.set(-.75,0,1.0);hero.rotation.y=.55;scene.add(hero);
-// headband with text
+// hero: mid horizontal slash
+const PSI=1.4;const HC=new T.Vector3(-1.9,0,1.9);
+const hero=person({skin:1,suit:'#fafafa',shirt:true,tie:'#d92b2b',pants:'#1d2433',face:'hero',sleeve:'#fafafa',legL:-.7,legR:.55,lean:.18,aLx:.5,aLz:.9,aRx:-1.5,aRz:-.1});
+hero.position.copy(HC);hero.rotation.y=PSI;scene.add(hero);
 const bandT=tex(256,32,(g,w,h)=>{g.fillStyle='#e8231f';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='24px '+FONT;g.textAlign='center';g.fillText('필승환승',w/2,25)});
 box(.39,.08,.39,[lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#e8231f'),lam('#fff',{map:bandT}),lam('#e8231f')],0,.34,.04,hero.hd);
-const tail1=box(.04,.06,.32,lam('#e8231f'),0,.34,-.32,hero.hd);tail1.rotation.x=-.5;const tail2=box(.04,.06,.28,lam('#e8231f'),.06,.3,-.34,hero.hd);tail2.rotation.x=-.2;tail2.rotation.y=.4;
-hero.hd.rotation.x=-.08;
-// saber in right hand
+const tail1=box(.04,.06,.4,lam('#e8231f'),0,.34,-.36,hero.hd);tail1.rotation.x=-.25;tail1.rotation.y=-.5;const tail2=box(.04,.06,.34,lam('#e8231f'),.06,.3,-.36,hero.hd);tail2.rotation.y=-.8;
+hero.hd.rotation.y=.25;
+// tie flying back
+// saber continues straight out of the fist
 const saber=new T.Group();saber.position.set(0,-.66,0);hero.armR.add(saber);
 box(.06,.26,.06,lam('#444'),0,-.02,0,saber);box(.1,.04,.1,lam('#222'),0,.12,0,saber);
-const bladeLen=1.6;
-const core=new T.Mesh(new T.CylinderGeometry(.022,.022,bladeLen,12),new T.MeshBasicMaterial({color:'#f2feff',fog:false}));core.position.y=.14+bladeLen/2;saber.add(core);
-for(const [r,o] of [[.06,.55],[.11,.25],[.2,.1]]){const gm=new T.Mesh(new T.CylinderGeometry(r,r,bladeLen+r,16),new T.MeshBasicMaterial({color:'#38e1ff',transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false}));gm.position.y=.14+bladeLen/2;saber.add(gm)}
-saber.rotation.set(Math.PI-.35,0,.25);
-const pl=new T.PointLight(0x38e1ff,2.2,5);pl.position.set(0,.9,0);saber.add(pl);
-// swing arc
-const arc=new T.Mesh(new T.RingGeometry(1.25,1.9,48,1,Math.PI*.15,Math.PI*.75),new T.MeshBasicMaterial({color:'#9ff3ff',transparent:true,opacity:.28,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));arc.position.set(-.3,1.7,1.4);arc.rotation.set(-.2,.6,.3);/* arc removed */
-// flying victims
-const flyers=[
- {p:[2.4,2.1,-.8],r:[.9,-.4,1.9],face:'knock',suit:'#3b4252',coffee:true,aLz:2.3,aRz:-2.4,legL:.6,legR:-.5},
- {p:[3.4,1.3,-2.4],r:[-.6,.8,-1.2],face:'knock',suit:'#111214',pack:'#e74c8b',aLz:1.8,aRz:-1.2,perm:true,hair:'#4a3524'},
- {p:[.9,2.25,-3.6],r:[2.4,.3,.7],face:'knock',suit:'#5a4a42',bald:true,case:true,aLz:2.8,aRz:-2},
- {p:[-1.9,2.2,-4.8],r:[.2,-1.1,2.6],face:'knock',suit:'#a83c3c',cap:'#2d5aa0',aLz:2,aRz:-2.6},
- {p:[2.6,2.5,-6.0],r:[-1.2,.5,-2.2],face:'knock',suit:'#8a8f98',phone:true,aLz:1.5,aRz:-1.8},
- {p:[-.3,1.75,-2.0],r:[.5,1.2,2.2],face:'knock',suit:'#c9b48a',cap:'#e3c35a',aLz:2.6,aRz:-2.2,legL:.8,legR:-.6},
- {p:[1.5,2.7,-3.0],r:[-.4,-.6,-2.5],face:'knock',suit:'#1f1f24',coffee:true,aLz:2.1,aRz:-2.7,perm:true,hair:'#6b6b6b'},
- {p:[2.0,.5,.9],r:[-1.45,.2,.4],face:'knock',suit:'#2e3440',aLz:1.4,aRz:-1.3},
-];
-for(const f of flyers){const m=person(Object.assign({skin:Math.random()*5|0,tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085','#f1c40f'])},f));m.position.set(...f.p);m.rotation.set(...f.r);scene.add(m)}
-// crowd standing in the back
-for(let i=0;i<70;i++){const z=-1.2-Math.random()*20,x=rnd(-4.2,4.8);if(Math.abs(x-2.6)<.6&&[-8,-20,-32].some(pz=>Math.abs(z-pz)<.6))continue;
-  const m=person({skin:Math.random()*5|0,suit:pick(SUITS),tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085']),face:pick(['tired','tired','cry','mask']),bald:Math.random()<.12,perm:Math.random()<.1,cap:Math.random()<.1?pick(['#222','#a83c3c','#e3c35a']):null,coffee:Math.random()<.3,phone:Math.random()<.3,case:Math.random()<.3,pack:Math.random()<.3?pick(['#222','#2d5aa0','#e74c8b']):null,aRx:Math.random()<.3?-1.1:0,hair:pick(['#1d1b1a','#1d1b1a','#4a3524','#6b6b6b'])});
-  m.position.set(x,0,z);m.rotation.y=rnd(-.6,.6);const s=rnd(.92,1.1);m.scale.set(s*rnd(.9,1.15),s,s);scene.add(m)}
-// coffee splash + dust
-const dropM=lam('#5c341e');for(let i=0;i<26;i++){const d=new T.Mesh(new T.SphereGeometry(rnd(.03,.07),6,5),dropM);d.position.set(2.4+rnd(-.8,.8),2.1+rnd(-.5,.6),-.8+rnd(-.5,.5));scene.add(d)}
+const bladeLen=1.9;
+const core=new T.Mesh(new T.CylinderGeometry(.024,.024,bladeLen,12),new T.MeshBasicMaterial({color:'#f2feff',fog:false}));core.position.y=.14+bladeLen/2;saber.add(core);
+for(const [r,o] of [[.07,.55],[.13,.25],[.24,.1]]){const gm=new T.Mesh(new T.CylinderGeometry(r,r,bladeLen+r,16),new T.MeshBasicMaterial({color:'#38e1ff',transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,fog:false}));gm.position.y=.14+bladeLen/2;saber.add(gm)}
+saber.rotation.set(Math.PI,0,0);
+const pl=new T.PointLight(0x38e1ff,1.1,4);pl.position.set(0,1,0);saber.add(pl);
+// slash trail: horizontal crescent around the shoulder, brightest at the blade
+const SH=new T.Vector3(HC.x+Math.cos(PSI)*.32,1.42,HC.z-Math.sin(PSI)*.32);
+function trail(r0,r1,a0,a1,y0,y1,col,maxI){const N=64,P=[],C=[],I=[];const c=new T.Color(col);
+  for(let i=0;i<=N;i++){const t=i/N,a=a0+(a1-a0)*t,y=y0+(y1-y0)*t,k=Math.pow(t,1.6)*maxI;for(const r of [r0,r1]){P.push(SH.x+Math.sin(a)*r,y,SH.z+Math.cos(a)*r);C.push(c.r*k,c.g*k,c.b*k)}
+    if(i<N){const b=i*2;I.push(b,b+1,b+2,b+1,b+3,b+2)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));scene.add(m)}
+trail(.55,2.25,PSI+2.3,PSI,3.1,1.4,'#9ff3ff',.9);
+trail(1.95,2.3,PSI+2.3,PSI,3.1,1.4,'#ffffff',1.0);
+trail(2.3,3.6,PSI+1.6,PSI,2.6,1.35,'#38e1ff',.28);
+// impact flashes
+const flashT=tex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(160,240,255,.9)');gr.addColorStop(1,'rgba(56,225,255,0)');g.fillStyle=gr;g.beginPath();for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=i%2?22:64;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.fill()});
+const flashM=new T.SpriteMaterial({map:flashT,blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true});
+function flash(x,y,z,s){const f=new T.Sprite(flashM);f.position.set(x,y,z);f.scale.set(s,s,1);scene.add(f)}
+// victims along the slash: already hit ones fly outward, ones at the blade tip get hit right now
+const FACES=['knock','knock','knock','cry'];
+for(let i=0,placed=0;i<400&&placed<24;i++){
+  const a=PSI-.15+Math.random()*1.4, r=(placed%3===0)?rnd(1.8,2.7):rnd(2.7,6.2), hit=a<PSI+.25&&r<3;
+  const up=hit?rnd(.0,.35):rnd(.4,2.4);
+  const x=SH.x+Math.sin(a)*r,z=SH.z+Math.cos(a)*r;if(Math.hypot(x-cam.position.x,z-cam.position.z)<5.6||x>4.6)continue;placed++;
+  const m=person({skin:Math.random()*5|0,suit:pick(SUITS),tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085','#f1c40f']),face:hit?'knock':pick(FACES),bald:Math.random()<.15,perm:Math.random()<.15,cap:Math.random()<.15?pick(['#222','#a83c3c','#e3c35a','#2d5aa0']):null,coffee:Math.random()<.35,phone:Math.random()<.3,case:Math.random()<.3,pack:Math.random()<.3?pick(['#222','#2d5aa0','#e74c8b']):null,
+    hair:pick(['#1d1b1a','#4a3524','#6b6b6b']),aLz:rnd(1.2,2.9),aRz:-rnd(1.2,2.9),legL:rnd(-.9,.9),legR:rnd(-.9,.9)});
+  m.position.set(x,up,z);
+  // tumble away from the blade
+  m.rotation.set(rnd(-1.6,1.6),a+Math.PI+rnd(-.8,.8),(hit?1:1)*rnd(.8,2.6)*(Math.random()<.5?-1:1));
+  scene.add(m);
+  if(hit||Math.random()<.3)flash(x,up+1.1,z,hit?.9:.5);
+}
+// coffee splashes
+const dropM=lam('#5c341e');for(let i=0;i<50;i++){const a=PSI+Math.random()*1.1,r=rnd(1.8,4.2),d=new T.Mesh(new T.SphereGeometry(rnd(.03,.07),6,5),dropM);d.position.set(SH.x+Math.sin(a)*r,rnd(1.2,3.2),SH.z+Math.cos(a)*r);scene.add(d)}
+// dense crowd behind
+for(let i=0;i<150;i++){const z=-.5-Math.random()*17,x=rnd(-4.4,5.2);
+  if(Math.hypot(x-SH.x,z-SH.z)<4.9&&x>SH.x-.6&&z>SH.z-4.6)continue;if(Math.hypot(x-HC.x,z-HC.z)<1.2)continue;if(Math.abs(x-2.6)<.6&&[-8,-20].some(pz=>Math.abs(z-pz)<.6))continue;
+  const m=person({skin:Math.random()*5|0,suit:pick(SUITS),tie:pick(['#c0392b','#2980b9','#8e44ad','#16a085']),face:pick(['tired','tired','cry','mask']),bald:Math.random()<.12,perm:Math.random()<.12,cap:Math.random()<.12?pick(['#222','#a83c3c','#e3c35a']):null,coffee:Math.random()<.3,phone:Math.random()<.3,case:Math.random()<.3,pack:Math.random()<.3?pick(['#222','#2d5aa0','#e74c8b']):null,aRx:Math.random()<.3?-1.1:0,hair:pick(['#1d1b1a','#1d1b1a','#4a3524','#6b6b6b'])});
+  m.position.set(x,0,z);m.rotation.y=rnd(-.7,.7)+(Math.random()<.3?Math.PI:0);const s=rnd(.92,1.1);m.scale.set(s*rnd(.9,1.15),s,s);scene.add(m)}
 // speech bubbles
 function bubble(text,x,y,z,s){const c=document.createElement('canvas'),g=c.getContext('2d');g.font='40px '+FONT;const w=Math.ceil(g.measureText(text).width)+44;c.width=w;c.height=84;g.font='40px '+FONT;g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(4,4,w-8,62,18):g.rect(4,4,w-8,62);g.fill();g.stroke();g.beginPath();g.moveTo(w/2-10,64);g.lineTo(w/2,80);g.lineTo(w/2+10,64);g.fill();g.stroke();g.fillStyle='#111';g.textAlign='center';g.fillText(text,w/2,50);
   const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false}));sp.scale.set(s*w/84,s,1);sp.position.set(x,y,z);scene.add(sp)}
