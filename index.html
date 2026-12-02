@@ -367,7 +367,7 @@ function barrier(x0,z0,x1,z1,y){const w=x1-x0,d=z1-z0;sbox(M.stripe,w,1.0,d,(x0+
 function pillar(x,z,y,h){sbox(M.pillar,.7,h,.7,x,y+h/2,z);solid(x-.35,x+.35,z-.35,z+.35);block(x-.35,x+.35,z-.35,z+.35)}
 function wetSign(x,z,y){sbox(M.yellow,.4,.6,.06,x,y+.3,z,.4);sbox(M.yellow,.4,.6,.06,x,y+.3,z+.2,-.4)}
 
-let DOORS_B=[],OPEN_B=[],walkMesh=null,carts=[];
+let DOORS_B=[],OPEN_B=[],walkMesh=null,carts=[],beacons=[];
 function zigZ(x0,x1,zs,gap,y){zs.forEach((z,i)=>{if(i%2===0)barrier(x0,z,x1-gap,z+.8,y);else barrier(x0+gap,z,x1,z+.8,y)})}
 let cartGeo=null,cartMat=null,cartSignMat=null;
 function cart(axis,fixed,a,b,spd,y){
@@ -448,7 +448,15 @@ function buildWorld(D){
   DOORS_B=[272.5,282.5,292.5,302.5,312.5,322.5];
   OPEN_B=[[302.5,312.5,322.5],[312.5,322.5],[322.5]][D.idx];
   const closedB=DOORS_B.filter(d=>!OPEN_B.includes(d));
-  buildScreenDoors(47.65,1,264,330,DOORS_B,'sdB','9호선 급행 · 곧 출발',closedB,'이 문 안 열림 ㅋ');
+  buildScreenDoors(47.65,1,264,330,DOORS_B,'sdB','▶ 여기 열림! 탑승 ◀',closedB,'✕ 이 문 안 열림 ㅋ');
+  // open doors: green light column + bouncing marker + floor strip / closed doors: red X
+  const beamGeo=new T.CylinderGeometry(.55,.55,3.3,16,1,true),beamMat=new T.MeshBasicMaterial({color:'#39ff6a',transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
+  const markMat=new T.SpriteMaterial({map:canvasTex(512,160,(g,w,h)=>{g.fillStyle='#16a34a';g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);g.fillStyle='#fff';g.font='78px '+FONT;g.textAlign='center';g.fillText('여기! 문 열림 ↓',w/2,108)},false),fog:false,depthTest:false});
+  for(const d of OPEN_B){const b=new T.Mesh(beamGeo,beamMat);b.position.set(47.2,1.65,d);scene.add(b);
+    const m=new T.Sprite(markMat);m.scale.set(3.2,1,1);m.position.set(46.6,2.7,d);m.renderOrder=20;scene.add(m);beacons.push({m,b,base:2.7});
+    sbox(M.gateGreen,1.6,.03,1.6,46.4,.02,d)}
+  const xMat=new T.MeshBasicMaterial({color:'#ff2a2a'});
+  for(const d of closedB)for(const r of [.75,-.75]){const x=new T.Mesh(new T.BoxGeometry(.04,1.8,.14),xMat);x.position.set(47.55,1.15,d);x.rotation.x=r;scene.add(x)}
   buildTrain(48,1,266,328,DOORS_B,M.gold,'trainB',false,closedB);
   for(const z of [276,288,300,312])pillar(40,z,0,CEIL0);
   barrier(41,284,47,284.8,0);barrier(34.2,296,39.5,296.8,0);barrier(41,308,47,308.8,0);
@@ -658,7 +666,7 @@ function clearScene(){
   while(scene.children.length)scene.remove(scene.children[0]);IM=[];
   if(saber)camera.remove(saber);
   scene.add(camera);scene.add(new T.HemisphereLight(0xfff6e0,0x444455,.95));const s=new T.DirectionalLight(0xffffff,.35);s.position.set(3,10,4);scene.add(s);
-  solids=[];buckets=new Map();blk.fill(0);for(const k in doorGroups)delete doorGroups[k];zones.length=0;walkMesh=null;carts=[];
+  solids=[];buckets=new Map();blk.fill(0);for(const k in doorGroups)delete doorGroups[k];zones.length=0;walkMesh=null;carts=[];beacons=[];
 }
 function newGame(d,quiet){
   diff=d;const D=DIFFS[d];D.idx=d;G0=D;clearScene();
@@ -833,6 +841,8 @@ function update(dt){
     if(G.danger>.25){G.heartT-=dt;if(G.heartT<=0){G.heartT=1.1-G.danger*.65;SFX.heart(G.danger)}}}
   else G.danger*=.95;
   updateCarts(dt,run);
+  for(const b of beacons){b.m.position.y=b.base+Math.abs(Math.sin(G.t*4))*.25;b.b.material.opacity=.2+Math.sin(G.t*6)*.1}
+  if(run&&!G.platB&&p.z>262&&cellAt(p.x,p.z)===0){G.platB=true;showBanner('9호선 승강장 도착','초록 빛기둥 나는 문만 열려 있어요! 끝까지 달려!',2.6)}
   updatePeople(dt,run);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
   for(const e of G.fx){e.life-=dt;const k=Math.max(0,e.life/e.max);
@@ -906,7 +916,7 @@ function hud(){
   const mg=Math.round(G.margin),me=$('margin');me.textContent=mg>=0?'여유 +'+mg+'초':'지각 위기 '+mg+'초';me.className=G.margin>10?'ok':G.margin>0?'tight':'bad';
   $('knockTxt').textContent='쓰러뜨림 '+G.knocked+'명';
   $('combo').classList.toggle('hide',G.combo<2);$('comboN').textContent=G.combo;
-  G.prog=clamp((1-G.pd/dStart)*100,0,100);$('progFill').style.width=G.prog+'%';$('dist').textContent='환승까지 '+Math.round(G.pd)+'m';
+  G.prog=clamp((1-G.pd/dStart)*100,0,100);$('progFill').style.width=G.prog+'%';$('dist').textContent=(G.platB?'초록 문까지 ':'환승까지 ')+Math.round(G.pd)+'m';
   const w=pathTarget(p.x,p.z);const ang=Math.atan2(-(w.x-p.x),-(w.z-p.z));let rel=ang-p.yaw;rel=Math.atan2(Math.sin(rel),Math.cos(rel));$('arrow').style.transform=`rotate(${-rel}rad)`;
   const cp=chargeP();
   $('danger').style.opacity=G.danger.toFixed(2);$('danger').firstChild.style.animationDuration=(1.1-G.danger*.65).toFixed(2)+'s';
