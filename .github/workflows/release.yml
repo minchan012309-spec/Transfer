@@ -1,0 +1,39 @@
+name: Build portable exe & release
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['index.html', 'vendor/**', 'electron/**', 'package.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run dist:win
+      - id: ver
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: 환승할게요! v${{ steps.ver.outputs.version }} (1인칭 3D)
+          body: |
+            Windows용 **무설치 exe**입니다. `TransferGame-${{ steps.ver.outputs.version }}-portable.exe`를 받아서 더블클릭하면 바로 실행돼요.
+
+            - 마우스 시점 (클릭하면 고정, ESC 해제), WASD 이동
+            - 클릭/Space/J 밀기, 3초 꾹 누르고 떼면 버닝 백덤블링 돌진
+            - 난이도 3단계: 칼퇴 모드 70초 / 평범한 월요일 55초 / 9호선 급행 52초
+            - F11 전체화면
+
+            서명이 안 된 exe라 Windows SmartScreen 경고가 뜨면 "추가 정보 → 실행"을 누르세요.
+          files: dist/TransferGame-*-portable.exe
+          overwrite_files: true
